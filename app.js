@@ -1,5 +1,5 @@
 const API_URL = 'https://galeria-backend-6wgq.onrender.com/api/multimedia';
- 
+
 // READ - Cargar y mostrar todos los elementos
 async function cargarGaleria() {
   try {
@@ -17,7 +17,7 @@ async function cargarGaleria() {
             <source src='${el.audioUrl}'>
           </audio>
           <div class='flex gap-2'>
-            <button onclick='editar("${el._id}", "${el.titulo}", "${el.descripcion || " "}")' 
+            <button onclick='prepararEdicion("${el._id}", "${el.titulo}", "${(el.descripcion || '').replace(/'/g, "\\'")}")'
                     class='flex-1 bg-yellow-500 hover:bg-yellow-600 text-black font-bold py-2 rounded'>
               ✏️ Editar
             </button>
@@ -32,44 +32,84 @@ async function cargarGaleria() {
     console.error('Error al cargar:', err);
   }
 }
- 
-// CREATE - Subir nuevo elemento
+
+// Manejo del formulario: CREATE o UPDATE según haya un ID activo
 document.getElementById('formMultimedia').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const id = document.getElementById('multimediaId').value;
+
   const formData = new FormData();
   formData.append('titulo', document.getElementById('titulo').value);
   formData.append('descripcion', document.getElementById('descripcion').value);
-  formData.append('imagen', document.getElementById('imagen').files[0]);
-  formData.append('audio', document.getElementById('audio').files[0]);
-  try {
-    const res = await fetch(API_URL, { method: 'POST', body: formData });
-    if (res.ok) {
-      alert('Guardado exitosamente en MongoDB Atlas!');
-      e.target.reset();
-      cargarGaleria();
+
+  const imagenFile = document.getElementById('imagen').files[0];
+  const audioFile = document.getElementById('audio').files[0];
+
+  if (id) {
+    // UPDATE: la imagen y el audio son opcionales (solo si se quiere reemplazar)
+    if (imagenFile) formData.append('imagen', imagenFile);
+    if (audioFile) formData.append('audio', audioFile);
+
+    try {
+      const res = await fetch(`${API_URL}/${id}`, { method: 'PUT', body: formData });
+      if (res.ok) {
+        alert('¡Elemento actualizado!');
+        cancelarEdicion();
+        cargarGaleria();
+      }
+    } catch (err) {
+      console.error('Error al actualizar:', err);
     }
-  } catch (err) {
-    console.error('Error al subir:', err);
+  } else {
+    // CREATE: imagen y audio son obligatorios
+    if (!imagenFile || !audioFile) {
+      alert('Para crear un nuevo elemento debes seleccionar imagen y audio.');
+      return;
+    }
+    formData.append('imagen', imagenFile);
+    formData.append('audio', audioFile);
+
+    try {
+      const res = await fetch(API_URL, { method: 'POST', body: formData });
+      if (res.ok) {
+        alert('Guardado exitosamente en MongoDB Atlas!');
+        e.target.reset();
+        cargarGaleria();
+      }
+    } catch (err) {
+      console.error('Error al subir:', err);
+    }
   }
 });
- 
-// UPDATE - Editar título y descripción
-async function editar(id, tituloActual, descActual) {
-  const nuevoTitulo = prompt('Nuevo título:', tituloActual);
-  if (!nuevoTitulo) return;
-  const nuevaDesc = prompt('Nueva descripción:', descActual);
-  try {
-    const res = await fetch(`${API_URL}/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ titulo: nuevoTitulo, descripcion: nuevaDesc })
-    });
-    if (res.ok) { alert('Actualizado!'); cargarGaleria(); }
-  } catch (err) {
-    console.error('Error al editar:', err);
-  }
+
+// Prepara el formulario en modo edición (los archivos se vuelven opcionales)
+function prepararEdicion(id, tituloActual, descActual) {
+  document.getElementById('multimediaId').value = id;
+  document.getElementById('titulo').value = tituloActual;
+  document.getElementById('descripcion').value = descActual;
+  document.getElementById('imagen').required = false;
+  document.getElementById('audio').required = false;
+  document.getElementById('notaImagen').textContent = 'Déjalo vacío para conservar la imagen actual.';
+  document.getElementById('notaAudio').textContent = 'Déjalo vacío para conservar el audio actual.';
+  document.getElementById('tituloFormSeccion').textContent = '✏️ Editar Elemento';
+  document.getElementById('btnSubmit').textContent = '✏️ Actualizar';
+  document.getElementById('btnCancelar').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
- 
+
+// Regresa el formulario a modo de creación normal
+function cancelarEdicion() {
+  document.getElementById('formMultimedia').reset();
+  document.getElementById('multimediaId').value = '';
+  document.getElementById('imagen').required = true;
+  document.getElementById('audio').required = true;
+  document.getElementById('notaImagen').textContent = '';
+  document.getElementById('notaAudio').textContent = '';
+  document.getElementById('tituloFormSeccion').textContent = '➕ Subir Elemento';
+  document.getElementById('btnSubmit').textContent = '🚀 Guardar en la Nube';
+  document.getElementById('btnCancelar').classList.add('hidden');
+}
+
 // DELETE - Eliminar elemento
 async function eliminar(id) {
   if (!confirm('¿Seguro que quieres eliminar este elemento?')) return;
@@ -80,5 +120,5 @@ async function eliminar(id) {
     console.error('Error al eliminar:', err);
   }
 }
- 
+
 cargarGaleria();

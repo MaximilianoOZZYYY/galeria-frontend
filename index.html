@@ -11,11 +11,12 @@
       🎨 Galería Multimedia NoSQL
     </h1>
     <p class='text-center text-gray-400 mb-8'>Almacenamiento en MongoDB Atlas + Cloudinary</p>
- 
+
     <!-- Formulario de subida -->
     <div class='bg-gray-800 rounded-xl p-6 mb-8 shadow-lg'>
-      <h2 class='text-xl font-bold text-indigo-300 mb-4'>➕ Subir Elemento</h2>
+      <h2 class='text-xl font-bold text-indigo-300 mb-4' id='tituloFormSeccion'>➕ Subir Elemento</h2>
       <form id='formMultimedia' enctype='multipart/form-data' class='space-y-4'>
+        <input type='hidden' id='multimediaId'>
         <input type='text' id='titulo' placeholder='Título del elemento'
                class='w-full bg-gray-700 border border-gray-600 rounded p-3' required>
         <textarea id='descripcion' placeholder='Descripción (opcional)'
@@ -23,20 +24,28 @@
         <div>
           <label class='text-gray-300 block mb-1'>🖼️ Imagen (PNG/JPG):</label>
           <input type='file' id='imagen' accept='image/*'
-                 class='w-full bg-gray-700 border border-gray-600 rounded p-2' required>
+                 class='w-full bg-gray-700 border border-gray-600 rounded p-2'>
+          <p class='text-xs text-gray-500 mt-1' id='notaImagen'></p>
         </div>
         <div>
           <label class='text-gray-300 block mb-1'>🎵 Audio (MP3/WAV):</label>
           <input type='file' id='audio' accept='audio/*'
-                 class='w-full bg-gray-700 border border-gray-600 rounded p-2' required>
+                 class='w-full bg-gray-700 border border-gray-600 rounded p-2'>
+          <p class='text-xs text-gray-500 mt-1' id='notaAudio'></p>
         </div>
-        <button type='submit'
-                class='w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg'>
-          🚀 Guardar en la Nube
-        </button>
+        <div class='flex gap-2'>
+          <button type='submit' id='btnSubmit'
+                  class='flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg'>
+            🚀 Guardar en la Nube
+          </button>
+          <button type='button' id='btnCancelar' onclick='cancelarEdicion()'
+                  class='hidden bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-4 rounded-lg'>
+            ✖️ Cancelar
+          </button>
+        </div>
       </form>
     </div>
- 
+
     <!-- Galería -->
     <h2 class='text-xl font-bold text-indigo-300 mb-4'>📂 Elementos en la Base de Datos</h2>
     <div id='galeria' class='grid grid-cols-1 md:grid-cols-2 gap-6'></div>
